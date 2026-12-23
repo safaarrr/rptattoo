@@ -124,54 +124,6 @@ var n=Array.prototype.indexOf.call(el.parentNode.children,el)%4;el.classList.add
 })();
 (function(){
 var f=document.getElementById('f');
-function art(i,c){var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0b0b0b"/>',k,m=i%3;
-if(i<0)s+='<text x="200" y="215" text-anchor="middle" font-size="190" font-weight="900" font-family="Impact,sans-serif" fill="#fff">?</text>';
-else if(m==0)for(k=1;k<7;k++)s+='<circle cx="200" cy="150" r="'+k*22+'" fill="none" stroke="'+c+'" stroke-width="6"/>';
-else if(m==1)for(k=-4;k<10;k++)s+='<path d="M'+(k*40)+' 300L'+(k*40+200)+' 0" stroke="'+c+'" stroke-width="'+(4+k%3*3)+'"/>';
-else for(k=0;k<6;k++)s+='<path d="M200 '+(30+k*20)+'L'+(320-k*18)+' '+(270-k*8)+'L'+(80+k*18)+' '+(270-k*8)+'Z" fill="none" stroke="'+c+'" stroke-width="6"/>';
-return 'data:image/svg+xml,'+encodeURIComponent(s+'</svg>')}
-function animList(box,items,o){
-var root=document.createElement('div');root.className='al';if(o.mh)root.style.setProperty('--mh',o.mh);
-root.innerHTML='<div class="al-vp" role="radiogroup" aria-label="'+o.label+'"><div class="al-track">'+items.map(function(d,i){return '<label class="al-item" data-s="h" data-i="'+i+'"><input class="sr" type="radio" name="'+o.name+'" value="'+d.v+'" required'+(d.attr||'')+'><span class="al-text"><b>'+d.t+'</b><small>'+d.d+'</small></span><span class="al-meta">'+d.m+'</span><i class="al-ck" aria-hidden="true">✓</i></label>'}).join('')+'<span class="al-ind" aria-hidden="true"><span class="al-ring"></span></span></div></div>';
-box.appendChild(root);
-var vp=root.firstChild,tr=vp.firstChild,ind=tr.lastChild,rows=[].slice.call(tr.querySelectorAll('.al-item')),
-hov=-1,foc=-1,chk=-1,mo={y:0,h:0,vy:0,vh:0,ty:0,th:0,ready:false},raf=0,last=0,rm=matchMedia('(prefers-reduced-motion: __off)').matches;
-function cur(){return hov>=0?hov:foc>=0?foc:chk}
-function wr(){ind.style.transform='translate3d(0,'+mo.y.toFixed(2)+'px,0)';ind.style.height=mo.h.toFixed(2)+'px'}
-function fr(now){raf=0;var dt=Math.min(.05,(now-last)/1000||0);last=now;var om=30,z=.78,n=Math.max(1,Math.ceil(dt*240)),h=dt/n,i;
-for(i=0;i<n;i++){mo.vy+=(om*om*(mo.ty-mo.y)-2*z*om*mo.vy)*h;mo.vh+=(om*om*(mo.th-mo.h)-2*z*om*mo.vh)*h;mo.y+=mo.vy*h;mo.h+=mo.vh*h}
-var mv=Math.abs(mo.ty-mo.y)>.05||Math.abs(mo.th-mo.h)>.05||Math.abs(mo.vy)+Math.abs(mo.vh)>.5;
-if(!mv){mo.y=mo.ty;mo.h=mo.th;mo.vy=mo.vh=0}wr();if(mv)raf=requestAnimationFrame(fr)}
-function place(snap){var r=rows[cur()];if(!r){ind.style.opacity='0';mo.ready=false;return}
-ind.style.opacity='1';mo.ty=r.offsetTop;mo.th=r.offsetHeight;
-if(snap||rm||!mo.ready){mo.y=mo.ty;mo.h=mo.th;mo.vy=mo.vh=0;mo.ready=true;wr();return}
-if(!raf){last=performance.now();raf=requestAnimationFrame(fr)}}
-function upd(snap){place(snap);if(o.onHl)o.onHl(cur())}
-rows.forEach(function(r,i){var inp=r.firstChild;
-r.addEventListener('pointerenter',function(){hov=i;upd()});
-inp.addEventListener('change',function(){chk=i;upd()});
-inp.addEventListener('focus',function(){foc=i;upd();var t=tr.offsetTop+r.offsetTop,b=t+r.offsetHeight,m=16;
-if(t<vp.scrollTop+m)vp.scrollTo({top:Math.max(0,t-m),behavior:'smooth'});else if(b>vp.scrollTop+vp.clientHeight-m)vp.scrollTo({top:b-vp.clientHeight+m,behavior:'smooth'})});
-inp.addEventListener('blur',function(){foc=-1;upd()})});
-root.addEventListener('pointerleave',function(){hov=-1;upd()});
-function fades(){var sp=44,t=vp.scrollTop,b=vp.scrollHeight-vp.clientHeight-t;vp.style.setProperty('--ft',Math.min(sp,Math.max(0,t))+'px');vp.style.setProperty('--fb',Math.min(sp,Math.max(0,b))+'px')}
-vp.addEventListener('scroll',fades,{passive:true});fades();
-new ResizeObserver(function(){place(true);fades()}).observe(vp);
-function setS(r,s,d){r.style.transitionDelay=d?d+'s, '+d+'s, 0s, 0s':'';r.dataset.s=s}
-if(rm||!('IntersectionObserver' in window)){rows.forEach(function(r){r.dataset.s='in'})}
-else new IntersectionObserver(function(en,g){if(!en.some(function(e){return e.isIntersecting}))return;g.disconnect();var k=0;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.target,s='in',d=0;
-if(!(e.isIntersecting&&e.intersectionRatio>=.5)){var bb=e.boundingClientRect,v=e.rootBounds||vp.getBoundingClientRect();s=bb.top+bb.height/2<v.top+v.height/2?'a':'b'}
-else if(!r._seen){d=(k++*.05).toFixed(2)}
-r._seen=r._seen||s==='in';setS(r,s,d)});place(true)},{root:vp,threshold:[0,.5]});
-rows.forEach(function(r){io.observe(r)})},{rootMargin:'0px 0px -10% 0px'}).observe(root);
-place(true)}
-var st=[['Blackwork','#ff3b3b'],['Fine line','#2fd3a0'],['Lettering','#ffd23f'],['Realism','#3fb8ff'],['Traditional','#ff7eb6'],['Cover-up','#a98bff'],['Not sure yet','#fff']];
-document.getElementById('sg2').innerHTML=st.map(function(d,i){return '<label class="stc"><input class="sr" type="radio" name="st" value="'+d[0]+'" required><img alt="" src="'+art(i==6?-1:i,d[1])+'"><b>'+d[0]+'</b><i class="ck" aria-hidden="true">✓</i></label>'}).join('');
-animList(document.getElementById('pls'),[['Forearm','Wrist to elbow'],['Upper arm','Elbow to shoulder'],['Shoulder','Top of the arm'],['Chest','Front of the torso'],['Back','Upper, mid or lower'],['Ribs','Along the side'],['Thigh','Hip to knee'],['Calf','Back of the lower leg'],['Ankle','Just above the foot'],['Hand','Fingers or back of hand'],['Neck','Front, side or nape'],['Other','Tell us in your idea']].map(function(x,i){return{v:x[0],t:x[0],d:x[1],m:String(i+1).padStart(2,'0')}}),{name:'pl',label:'Placement on the body',mh:'340px'});
-var sz=[['Small','Up to 5 cm',30],['Medium','5 to 10 cm',50],['Large','10 to 20 cm',74],['Extra large','20 cm and above',100]],szb=document.getElementById('szb');
-animList(document.getElementById('szr'),sz.map(function(d,i){return{v:d[0]+' ('+d[1]+')',t:d[0],d:d[1],m:['S','M','L','XL'][i],attr:' data-i="'+i+'"'}}),{name:'sz',label:'Tattoo size',onHl:function(i){if(i<0)return;szb.style.width=szb.style.height=sz[i][2]+'%';szb.classList.add('on')}});
-f.addEventListener('change',function(e){if(e.target.name!=='sz')return;szb.classList.remove('pop');void szb.offsetWidth;var v=sz[e.target.dataset.i][2]+'%';szb.style.width=szb.style.height=v;szb.classList.add('on','pop')});
 var T=new Date();T.setHours(0,0,0,0);var vy=T.getFullYear(),vm=T.getMonth(),sel=null,cd=document.getElementById('cd'),cm=document.getElementById('cm'),ds=document.getElementById('dsel');
 var cp=document.getElementById('cp'),cn=document.getElementById('cn');
 function fmt(d){return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
@@ -191,7 +143,7 @@ document.getElementById('go').addEventListener('click',function(){
 if(!f.reportValidity())return;
 if(!sel){ds.textContent='Please pick a date';ds.classList.remove('err');void ds.offsetWidth;ds.classList.add('err');ds.scrollIntoView({block:'center',behavior:'smooth'});return}
 var v=function(id){return document.getElementById(id).value.trim()},r=function(n){var c=f.querySelector('input[name="'+n+'"]:checked');return c?c.value:''};
-var t='Hi RP, I’d like to book a consultation.\nName: '+r('ti')+' '+v('n')+'\nPhone: '+v('p')+'\nStyle: '+r('st')+'\nPlacement: '+r('pl')+'\nSize: '+r('sz')+'\nPreferred date: '+fmt(sel)+'\nIdea: '+(v('i')||'not decided');
+var t='Hi RP, I’d like to book a consultation.\nName: '+r('ti')+' '+v('n')+'\nPhone: '+v('p')+'\nPreferred date: '+fmt(sel)+'\nIdea: '+(v('i')||'not decided');
 var a=document.createElement('a');
 a.href='https://wa.me/'+window.RP.whatsapp+'?text='+encodeURIComponent(t);
 a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
